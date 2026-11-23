@@ -33,6 +33,18 @@ window.APP_CONFIG = {
   installments: 12,          // parcelas sem juros (total ÷ N)
   visibleMonths: 2,          // quantos meses de tabela aparecem (atual + anteriores)
 
+  // Links dos formulários Microsoft Forms por marca (exibidos após preencher a simulação)
+  formLinks: {
+    'Peugeot': {
+      url: 'https://forms.cloud.microsoft/e/xfa1XXh40N',
+      label: 'PACOTES DE MANUTENÇÃO PEUGEOT – Preencher o formulário'
+    },
+    'Citroën': {
+      url: 'https://forms.cloud.microsoft/e/2CnG6MJizv',
+      label: 'PACOTES DE MANUTENÇÃO CITROËN FLEXCARE – Preencher o formulário'
+    }
+  },
+
   // Persistência
   googleSheetsUrl: '',       // URL do App da Web do Apps Script (termina em /exec)
   localStorageKey: 'simulador_quotes',

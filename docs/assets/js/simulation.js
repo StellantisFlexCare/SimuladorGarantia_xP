@@ -118,7 +118,8 @@ function onBrandChange() {
     modelSelect.appendChild(group);
   });
 
-  onSelectionChange();
+  modelSelect.value = '';
+  onModelChange();
 }
 
 // Foto do modelo: assets/img/models/<marca>-<modelo>.webp (minúsculas, sem acento, hífens).
@@ -148,45 +149,108 @@ function formatPackageDescription(quantity) {
   return `${quantity} Primeiras Revisões Programadas (Duração do contrato ${months} meses)`;
 }
 
-function updateRevisionQuantityOptions(car) {
+let lastSelectedCarId = '';
+
+function updateRevisionQuantityOptions(car, resetSelection = false) {
   const quantitySelect = document.getElementById('revisionQuantitySelect');
-  const preferred = parseInt(quantitySelect.value, 10);
+  const preferred = resetSelection ? NaN : parseInt(quantitySelect.value, 10);
   const quantities = getPackageQuantities(car);
-  const selected = quantities.includes(preferred) ? preferred : quantities[0];
+  const hasValidSelection = quantities.includes(preferred);
 
   quantitySelect.innerHTML = '';
+
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = 'Selecione um pacote';
+  placeholder.disabled = true;
+  placeholder.selected = !hasValidSelection;
+  quantitySelect.appendChild(placeholder);
+
   quantities.forEach(quantity => {
     const option = document.createElement('option');
     option.value = quantity;
     option.textContent = `${quantity} Primeiras Revisões`;
-    option.selected = quantity === selected;
+    option.selected = hasValidSelection && quantity === preferred;
     quantitySelect.appendChild(option);
   });
+
+  quantitySelect.value = hasValidSelection ? String(preferred) : '';
+}
+
+function getBrandFormConfig(brand) {
+  return (APP_CONFIG.formLinks && APP_CONFIG.formLinks[brand]) || null;
+}
+
+function updateBrandFormButton(car) {
+  const btn = document.getElementById('brandFormBtn');
+  const btnText = document.getElementById('brandFormBtnText');
+  if (!btn) return;
+
+  const formCfg = car ? getBrandFormConfig(car.brand) : null;
+  if (!formCfg) {
+    btn.classList.add('hidden');
+    btn.href = '#';
+    return;
+  }
+
+  btn.href = formCfg.url;
+  if (btnText) btnText.textContent = formCfg.label;
+  btn.classList.remove('hidden');
+}
+
+function onModelChange() {
+  const car = getSelectedCar();
+  const quantitySelect = document.getElementById('revisionQuantitySelect');
+
+  if (!car) {
+    quantitySelect.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Selecione primeiro um modelo';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    quantitySelect.appendChild(placeholder);
+    quantitySelect.value = '';
+    quantitySelect.disabled = true;
+  } else {
+    quantitySelect.disabled = false;
+    updateRevisionQuantityOptions(car, true);
+  }
+
+  onSelectionChange();
 }
 
 function onSelectionChange() {
   const car = getSelectedCar();
-  const quantitySelect = document.getElementById('revisionQuantitySelect');
   const labelEl = document.getElementById('selectedPackageLabel');
   const priceEl = document.getElementById('selectedPackagePrice');
 
   if (!car) {
-    quantitySelect.innerHTML = '';
-    quantitySelect.disabled = true;
     labelEl.textContent = 'Selecione uma marca e um modelo';
     if (priceEl) {
       priceEl.textContent = '';
       priceEl.innerHTML = '';
     }
+    updateBrandFormButton(null);
     simulationCart = [];
     renderCart();
     return;
   }
 
-  quantitySelect.disabled = false;
-  updateRevisionQuantityOptions(car);
-
   const quantity = getRevisionQuantity();
+  if (!quantity || !car.packages[String(quantity)]) {
+    labelEl.textContent = 'Selecione o tipo de pacote';
+    if (priceEl) {
+      priceEl.textContent = '';
+      priceEl.innerHTML = '';
+    }
+    updateBrandFormButton(null);
+    simulationCart = [];
+    renderCart();
+    return;
+  }
+
+  updateBrandFormButton(car);
   const price = car.packages[String(quantity)] || 0;
   const originalPrice = (car.originalPackages && car.originalPackages[String(quantity)]) || null;
   const hasDiscount = Boolean(originalPrice && originalPrice > price);
@@ -219,7 +283,7 @@ function onSelectionChange() {
 
 function clearSelection() {
   document.getElementById('modelSelect').value = '';
-  onSelectionChange();
+  onModelChange();
 }
 
 function renderCart() {

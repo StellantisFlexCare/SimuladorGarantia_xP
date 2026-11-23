@@ -78,12 +78,14 @@ input:focus {
   box-shadow: 0 0 0 4px rgba(0, 82, 163, 0.10) !important;
 }
 
-#addVehicleBtn {
+#addVehicleBtn,
+.btn-brand-blue {
   background-image: linear-gradient(115deg, var(--brand-800), var(--brand-600));
   box-shadow: 0 8px 18px rgba(0, 51, 102, 0.20);
 }
 
-#addVehicleBtn:hover {
+#addVehicleBtn:hover,
+.btn-brand-blue:hover {
   background-image: linear-gradient(115deg, var(--brand-900), var(--brand-800));
   transform: translateY(-1px);
 }
